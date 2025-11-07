@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Internal Admin Portal</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <div class="app-shell">
+        <!-- Sidebar -->
+        <nav class="sidebar">
+            <div class="sidebar-header">Admin Portal</div>
+            <div class="sidebar-nav">
+                <a class="nav-item active" data-page="dashboard">
+                    <span class="nav-item-icon">📊</span>
+                    Dashboard
+                </a>
+                <a class="nav-item" data-page="clients">
+                    <span class="nav-item-icon">🏢</span>
+                    Configure Accounts
+                </a>
+                <a class="nav-item" data-page="audit">
+                    <span class="nav-item-icon">📋</span>
+                    Alerts
+                </a>
+                <a class="nav-item" data-page="settings">
+                    <span class="nav-item-icon">⚙️</span>
+                    Add User
+                </a>
+            </div>
+            <div style="position: absolute; bottom: 0; left: 0; right: 0; padding: var(--spacing-md); border-top: 1px solid var(--color-neutral-200);">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="logout()">
+                    🚪 Log Out
+                </button>
+            </div>
+        </nav>
+        
+        <!-- Main Content -->
+        <div class="main-content">
+            <!-- Top Bar -->
+            <div class="topbar">
+                <div class="topbar-title" id="page-title">Dashboard</div>
+                <div class="topbar-right">
+                    <span class="env-badge">Production</span>
+                    <div class="user-menu">
+                        <span>Admin User</span>
+                        <span>▼</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Dashboard Page -->
+                <div id="page-dashboard" class="page active">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Quick Actions</h2>
+                        </div>
+                        <button class="btn btn-primary" onclick="openWizard('create-client')">
+                            ➕ Provision New Client
+                        </button>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: var(--spacing-lg);">
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Ingestion Health</h3>
+                            </div>
+                            <div style="font-size: var(--font-size-3xl); font-weight: var(--font-weight-bold); color: var(--color-success); margin-bottom: var(--spacing-sm);">
+                                94.2%
+                            </div>
+                            <div style="color: var(--color-neutral-600); font-size: var(--font-size-sm);">
+                                Success rate (last 24h)
+                            </div>
+                            <div style="margin-top: var(--spacing-md); padding-top: var(--spacing-md); border-top: 1px solid var(--color-neutral-200);">
+                                <div style="display: flex; justify-content: space-between; margin-bottom: var(--spacing-xs);">
+                                    <span style="font-size: var(--font-size-sm);">Failures today</span>
+                                    <span style="font-weight: var(--font-weight-semibold);">3</span>
+                                </div>
+                                <div style="display: flex; justify-content: space-between;">
+                                    <span style="font-size: var(--font-size-sm);">Retriable jobs</span>
+                                    <span style="font-weight: var(--font-weight-semibold);">2</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="card">
+                            <div class="card-header">
+                                <h3 class="card-title">Recent Alerts</h3>
+                            </div>
+                            <div style="font-size: var(--font-size-sm);">
+                                <div style="padding: var(--spacing-sm) 0; border-bottom: 1px solid var(--color-neutral-200);">
+                                    <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-xs);">
+                                        <span class="badge badge-error">Error</span>
+                                        <span style="font-weight: var(--font-weight-medium);">Auth failure - 7rooms</span>
+                                    </div>
+                                    <span style="color: var(--color-neutral-500);">2 hours ago</span>
+                                </div>
+                                <div style="padding: var(--spacing-sm) 0;">
+                                    <div style="display: flex; align-items: center; gap: var(--spacing-sm); margin-bottom: var(--spacing-xs);">
+                                        <span class="badge badge-warning">Warning</span>
+                                        <span style="font-weight: var(--font-weight-medium);">Ingestion paused</span>
+                                    </div>
+                                    <span style="color: var(--color-neutral-500);">5 hours ago</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Clients Page -->
+                <div id="page-clients" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Configure Accounts</h2>
+                            <button class="btn btn-primary" onclick="openWizard('create-client')">
+                                ➕ New Client
+                            </button>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Name</th>
+                                        <th>Subdomain</th>
+                                        <th>Org ID</th>
+                                        <th>Locations</th>
+                                        <th>Providers</th>
+                                        <th>API Status</th>
+                                        <th>Configure Account</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="clients-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Client Detail Page -->
+                <div id="page-client-detail" class="page hidden">
+                    <div style="margin-bottom: var(--spacing-lg);">
+                        <button class="btn btn-secondary" onclick="showPage('clients')">← Back to Configure Accounts</button>
+                    </div>
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title" id="client-detail-name">Client Details</h2>
+                        </div>
+                        <div class="tabs">
+                            <button class="tab active" data-tab="overview">Overview</button>
+                            <button class="tab" data-tab="locations">Locations</button>
+                            <button class="tab" data-tab="loyalty-actions">Loyalty Actions</button>
+                            <button class="tab" data-tab="toggles">Feature Toggles</button>
+                        </div>
+                        <div id="client-detail-content">
+                            <!-- Tab content populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Loyalty Actions Page -->
+                <div id="page-loyalty-actions" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Loyalty Actions</h2>
+                            <div style="display: flex; gap: var(--spacing-sm);">
+                                <button class="btn btn-secondary btn-sm" onclick="exportCSV()">📥 Export CSV</button>
+                                <button class="btn btn-secondary btn-sm" onclick="document.getElementById('csv-import').click()">📤 Import CSV</button>
+                                <input type="file" id="csv-import" accept=".csv" style="display: none;" onchange="importCSV(event)">
+                                <button class="btn btn-primary btn-sm" onclick="addLoyaltyAction()">➕ Add</button>
+                            </div>
+                        </div>
+                        <div class="table-container">
+                            <table>
+                                <thead>
+                                    <tr>
+                                        <th>Category</th>
+                                        <th>Item Name</th>
+                                        <th>Cost</th>
+                                        <th>SMS Eligible</th>
+                                        <th>Real-time</th>
+                                        <th>Value (1-5)</th>
+                                        <th>Role</th>
+                                        <th>Logic Rules</th>
+                                        <th>Actions</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="loyalty-actions-table-body">
+                                    <!-- Populated by JS -->
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Audit & Alerts Page -->
+                <div id="page-audit" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Alerts</h2>
+                            <div style="display: flex; gap: var(--spacing-sm);">
+                                <select class="form-input" style="width: auto;" id="audit-severity-filter">
+                                    <option value="all">All Severity</option>
+                                    <option value="error">Error</option>
+                                    <option value="warning">Warning</option>
+                                    <option value="info">Info</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="audit-list">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Add User Page -->
+                <div id="page-settings" class="page hidden">
+                    <div class="card">
+                        <div class="card-header">
+                            <h2 class="card-title">Add User</h2>
+                        </div>
+                        <div id="add-user-content">
+                            <!-- Populated by JS -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Drawer for Job Detail -->
+    <div class="drawer-overlay" id="job-drawer-overlay" onclick="closeDrawer('job-drawer')"></div>
+    <div class="drawer" id="job-drawer">
+        <div class="drawer-header">
+            <h3>Job Details</h3>
+            <button class="drawer-close" onclick="closeDrawer('job-drawer')">×</button>
+        </div>
+        <div class="drawer-body" id="job-drawer-body">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+    
+    <!-- Drawer for Client Logs -->
+    <div class="drawer-overlay" id="client-logs-drawer-overlay" onclick="closeDrawer('client-logs-drawer')"></div>
+    <div class="drawer" id="client-logs-drawer" style="width: 600px;">
+        <div class="drawer-header">
+            <h3 id="client-logs-title">Ingestion Logs</h3>
+            <button class="drawer-close" onclick="closeDrawer('client-logs-drawer')">×</button>
+        </div>
+        <div class="drawer-body" id="client-logs-body">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+    
+    <!-- Drawer for API Status -->
+    <div class="drawer-overlay" id="api-status-drawer-overlay" onclick="closeDrawer('api-status-drawer')"></div>
+    <div class="drawer" id="api-status-drawer" style="width: 600px;">
+        <div class="drawer-header">
+            <h3 id="api-status-title">API Status</h3>
+            <button class="drawer-close" onclick="closeDrawer('api-status-drawer')">×</button>
+        </div>
+        <div class="drawer-body" id="api-status-body">
+            <!-- Populated by JS -->
+        </div>
+    </div>
+    
+    <!-- Page for Configure Account -->
+    <div id="page-configure-account" class="page hidden">
+        <div style="margin-bottom: var(--spacing-lg);">
+            <button class="btn btn-secondary" onclick="showPage('clients')">← Back to Clients</button>
+        </div>
+        <div class="card">
+            <div class="card-header">
+                <h2 class="card-title" id="configure-account-title">Configure Account</h2>
+            </div>
+            <div class="tabs">
+                <button class="tab active" data-tab="locations">Locations</button>
+                <button class="tab" data-tab="location-actions">Location Actions</button>
+                <button class="tab" data-tab="budget">Budget Management</button>
+            </div>
+            <div id="configure-account-content">
+                <!-- Tab content populated by JS -->
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal for Create Client Wizard -->
+    <div class="modal-overlay" id="create-client-modal">
+        <div class="modal" style="max-width: 800px;">
+            <div class="modal-header">
+                <h3>Provision New Client</h3>
+                <button class="drawer-close" onclick="closeModal('create-client-modal')">×</button>
+            </div>
+            <div class="modal-body">
+                <div class="stepper" id="client-wizard-stepper">
+                    <div class="stepper-step active" data-step="1">
+                        <div class="stepper-circle">1</div>
+                        <div class="stepper-label">Basics</div>
+                    </div>
+                    <div class="stepper-step" data-step="2">
+                        <div class="stepper-circle">2</div>
+                        <div class="stepper-label">Subdomain</div>
+                    </div>
+                    <div class="stepper-step" data-step="3">
+                        <div class="stepper-circle">3</div>
+                        <div class="stepper-label">Providers</div>
+                    </div>
+                    <div class="stepper-step" data-step="4">
+                        <div class="stepper-circle">4</div>
+                        <div class="stepper-label">Validate</div>
+                    </div>
+                    <div class="stepper-step" data-step="5">
+                        <div class="stepper-circle">5</div>
+                        <div class="stepper-label">Ingest</div>
+                    </div>
+                </div>
+                <div id="client-wizard-content">
+                    <!-- Populated by JS -->
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-secondary" onclick="wizardPrevious()">Previous</button>
+                <button class="btn btn-primary" onclick="wizardNext()">Next</button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Toast Container -->
+    <div class="toast-container" id="toast-container"></div>
+    
+    <script src="app.js"></script>
+</body>
+</html>
+

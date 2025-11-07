@@ -1,0 +1,252 @@
+{
+  "clients": [
+    {
+      "id": "client-1",
+      "name": "Earls",
+      "subdomain": "earls.example",
+      "orgId": "TL-E-001",
+      "locations": 90,
+      "providers": ["Oracle Symphony", "7rooms"],
+      "status": "active",
+      "ingestionState": {
+        "historical": "running",
+        "streaming": "paused"
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "provider-1",
+      "name": "Oracle Symphony",
+      "type": "Oracle Symphony",
+      "description": "POS and restaurant management system",
+      "setupDocs": "https://docs.example.com/oracle-symphony",
+      "clientId": "client-1",
+      "credentials": {
+        "keyId": "oracle-key-123",
+        "lastRotated": "2024-01-15T00:00:00Z",
+        "status": "valid"
+      },
+      "validation": {
+        "status": "valid",
+        "lastChecked": "2024-02-28T10:30:00Z",
+        "checks": [
+          {
+            "name": "Authentication",
+            "status": "passed",
+            "timestamp": "2024-02-28T10:30:00Z"
+          },
+          {
+            "name": "API Access",
+            "status": "passed",
+            "timestamp": "2024-02-28T10:30:00Z"
+          }
+        ]
+      }
+    },
+    {
+      "id": "provider-2",
+      "name": "7rooms",
+      "type": "7rooms",
+      "description": "Reservation and guest management platform",
+      "setupDocs": "https://docs.example.com/7rooms",
+      "clientId": "client-1",
+      "credentials": {
+        "keyId": "7rooms-key-456",
+        "lastRotated": "2024-01-20T00:00:00Z",
+        "status": "invalid"
+      },
+      "validation": {
+        "status": "invalid",
+        "lastChecked": "2024-02-28T08:15:00Z",
+        "checks": [
+          {
+            "name": "Authentication",
+            "status": "failed",
+            "timestamp": "2024-02-28T08:15:00Z",
+            "error": "AUTH-401: Invalid credentials"
+          }
+        ]
+      }
+    },
+    {
+      "id": "provider-3",
+      "name": "Silverware",
+      "type": "Silverware",
+      "description": "Restaurant POS system",
+      "setupDocs": "https://docs.example.com/silverware"
+    }
+  ],
+  "ingestionJobs": [
+    {
+      "id": "job-1",
+      "clientId": "client-1",
+      "clientName": "Earls",
+      "providerId": "provider-1",
+      "providerName": "Oracle Symphony",
+      "type": "Historical",
+      "status": "Running",
+      "progress": 62,
+      "recordsProcessed": 125000,
+      "totalRecords": 200000,
+      "eta": "3h",
+      "updatedAt": "2024-02-28T14:30:00Z",
+      "error": null,
+      "traceId": null
+    },
+    {
+      "id": "job-2",
+      "clientId": "client-1",
+      "clientName": "Earls",
+      "providerId": "provider-2",
+      "providerName": "7rooms",
+      "type": "Streaming",
+      "status": "Paused",
+      "progress": 0,
+      "recordsProcessed": 0,
+      "totalRecords": 0,
+      "eta": null,
+      "updatedAt": "2024-02-28T12:00:00Z",
+      "error": {
+        "code": "AUTH-401",
+        "message": "Authentication failed: Invalid credentials",
+        "traceId": "TL-A1B2C3"
+      },
+      "traceId": "TL-A1B2C3",
+      "affectedLocations": ["Location 1", "Location 5", "Location 12"]
+    },
+    {
+      "id": "job-3",
+      "clientId": "client-1",
+      "clientName": "Earls",
+      "providerId": "provider-1",
+      "providerName": "Oracle Symphony",
+      "type": "Streaming",
+      "status": "Succeeded",
+      "progress": 100,
+      "recordsProcessed": 50000,
+      "totalRecords": 50000,
+      "eta": null,
+      "updatedAt": "2024-02-27T18:00:00Z",
+      "error": null,
+      "traceId": null
+    }
+  ],
+  "loyaltyActions": [
+    {
+      "id": "action-1",
+      "category": "Monetary",
+      "itemName": "Welcome dessert",
+      "cost": 6,
+      "currency": "USD",
+      "smsEligible": true,
+      "realTime": false,
+      "perceivedValue": 4,
+      "requiredRole": "Server",
+      "logicRules": "Not before 3pm Mon–Thu",
+      "createdAt": "2024-02-15T10:00:00Z",
+      "updatedAt": "2024-02-15T10:00:00Z"
+    },
+    {
+      "id": "action-2",
+      "category": "Non-Monetary",
+      "itemName": "Manager table touch",
+      "cost": 0,
+      "currency": "USD",
+      "smsEligible": false,
+      "realTime": true,
+      "perceivedValue": 5,
+      "requiredRole": "Manager",
+      "logicRules": "VIP guests only",
+      "createdAt": "2024-02-10T14:00:00Z",
+      "updatedAt": "2024-02-20T09:00:00Z"
+    }
+  ],
+  "auditLogs": [
+    {
+      "id": "audit-1",
+      "timestamp": "2024-02-28T12:30:00Z",
+      "severity": "error",
+      "type": "Authentication Failure",
+      "message": "Auth failure - 7rooms",
+      "entityType": "provider",
+      "entityId": "provider-2",
+      "entityName": "7rooms",
+      "userId": "admin-1",
+      "userName": "Admin User"
+    },
+    {
+      "id": "audit-2",
+      "timestamp": "2024-02-28T09:00:00Z",
+      "severity": "warning",
+      "type": "Ingestion Paused",
+      "message": "Ingestion paused due to authentication error",
+      "entityType": "ingestion",
+      "entityId": "job-2",
+      "entityName": "Earls - 7rooms Streaming",
+      "userId": "system",
+      "userName": "System"
+    },
+    {
+      "id": "audit-3",
+      "timestamp": "2024-02-28T08:00:00Z",
+      "severity": "info",
+      "type": "Provider Added",
+      "message": "Provider 7rooms added to client Earls",
+      "entityType": "provider",
+      "entityId": "provider-2",
+      "entityName": "7rooms",
+      "userId": "admin-1",
+      "userName": "Admin User"
+    }
+  ],
+  "featureToggles": [
+    {
+      "id": "toggle-1",
+      "name": "Store-level Login",
+      "description": "Enable login access at individual store locations",
+      "enabled": true,
+      "stores": [
+        {
+          "id": "store-1",
+          "name": "Location 1",
+          "enabled": true
+        },
+        {
+          "id": "store-2",
+          "name": "Location 2",
+          "enabled": false
+        },
+        {
+          "id": "store-3",
+          "name": "Location 3",
+          "enabled": true
+        }
+      ]
+    },
+    {
+      "id": "toggle-2",
+      "name": "Real-time Actions",
+      "description": "Enable real-time loyalty actions in restaurant",
+      "enabled": true,
+      "stores": [
+        {
+          "id": "store-1",
+          "name": "Location 1",
+          "enabled": true
+        },
+        {
+          "id": "store-2",
+          "name": "Location 2",
+          "enabled": true
+        },
+        {
+          "id": "store-3",
+          "name": "Location 3",
+          "enabled": false
+        }
+      ]
+    }
+  ]
+}
+
